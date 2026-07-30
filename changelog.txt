@@ -1,0 +1,10 @@
+---------------------------------------------------------------------------------------------------
+Version: 2.0.2
+Date: 30. 07. 2026
+  Bugfixes:
+    - Fixed that loading existing save without this mod caused a crash
+---------------------------------------------------------------------------------------------------
+Version: 2.0.1
+Date: 30. 07. 2026
+  Major Features:
+    - Initial release for Factorio 2.0
