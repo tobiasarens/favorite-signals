@@ -84,9 +84,6 @@ end)
 
 
 script.on_event(defines.events.on_gui_elem_changed, function(event)
-
-    game.print(event.element.name)
-
     local elem = event.element
     if not elem.valid then return end
 
@@ -98,8 +95,6 @@ script.on_event(defines.events.on_gui_elem_changed, function(event)
 
     local player_storage = storage.players[event.player_index]
     local selected_signal = elem.elem_value
-
-    game.print({"", selected_signal.name})
 
     player_storage.favorites[index] = selected_signal
 
