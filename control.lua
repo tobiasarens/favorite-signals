@@ -1,107 +1,120 @@
 
-local item_sprites = {"inserter", "transport-belt", "stone-furnace", "assembling-machine-3", "storage-chest", "sulfur", "utility-science-pack", "laser-turret"}
+
+
+local SIGNAL_COUNT = 10
 
 local function initialize_storage(player) 
-    storage.players[player.index] = {controls_active = true, button_count = 0}
-end
+    storage.players[player.index] = {visible = false, favorites = {}, window_location = {x = 400, y = 250}}
 
-local function build_sprite_buttons(player)
-    local player_storage = storage.players[player.index]
-
-    local button_table = player.gui.relative.my_main.content_frame.button_frame.button_table
-    button_table.clear()
-
-    local number_of_buttons = player_storage.button_count
-    for i = 1, number_of_buttons do
-        local sprite_name = item_sprites[i]
-        button_table.add{type="sprite-button", sprite=("item/" .. sprite_name), style="slot_button"}
+    for i = 1, SIGNAL_COUNT do
+        storage.players[player.index].favorites[i] = nil
     end
 end
 
-local function build_interface(player)
 
+local function destroy_gui(player) 
+    local gui = player.gui.screen.favorite_signals
     
+    if gui then
+        local player_storage = storage.players[player.index]
+
+        player_storage.window_location = gui.location
+
+        gui.destroy()
+
+    end
+end
+
+local function build_gui(player) 
+    local gui = player.gui.screen.favorite_signals
+
+    if player.gui.screen.favorite_signals then
+        return
+    end
+
+    local frame = player.gui.screen.add{
+        type = "frame",
+        name = "favorite_signals",
+        caption = {"", "Favorite Signals"},
+        direction = "horizontal"
+    }
+
+    frame.location = storage.players[player.index].window_location
+
+    local table = frame.add{type="table", name="fav_signal_table", column_count=5, direction="horizontal"}
+    table.style.horizontal_align="center"
+
     local player_storage = storage.players[player.index]
-
-    local anchor = {gui = defines.relative_gui_type.decider_combinator_gui, position=defines.relative_gui_position.left}
-
-    local frame = player.gui.relative.add{type="frame", name="my_main", anchor=anchor}
-
-    frame.add{type="label", caption="hello World"}
-    local content_frame = frame.add{type="frame", name="content_frame", direction="vertical"}
-    local controls_flow = content_frame.add{type="flow", name="controls_flow", direction="horizontal"}
-
-    local button_caption = (player_storage.controls_active) and {"", "deactivate"} or {"", "activate"}
-    controls_flow.add{type="button", name="ugg_controls_toggle", caption=button_caption}
-
-    local initial_button_count = player_storage.button_count
-    controls_flow.add{type="slider", name="ugg_controls_slider", value=initial_button_count, minimum_value=0, maximum_value=#item_sprites, style="notched_slider", enabled=player_storage.controls_active}
-    controls_flow.add{type="textfield", name="ugg_controls_textfield", text=tostring(initial_button_count), numeric=true, allow_decimal=false, allow_negative=false, enabled=player_storage.controls_active}
-
-    local button_frame = content_frame.add{type="frame", name="button_frame", direction="horizontal"}
-    button_frame.add{type="table", name="button_table", column_count=#item_sprites, style="filter_slot_table"}
-    build_sprite_buttons(player)
-
+    for i = 1, SIGNAL_COUNT do
+        table.add{type="choose-elem-button", name="favorite_signal_slot_"..i, elem_type="signal", signal=player_storage.favorites[i]}
+    end
 end
 
 local function delete_interface(player)
-    player.gui.relative.my_main.destroy()
-end
-
-
-script.on_event(defines.events.on_player_created, function(event)
-
-
-    local player = game.get_player(event.player_index)
-    initialize_storage(player)
-
-end)
-
-
-
-local function init()
-    storage.players = {}
-
-    for _, player in pairs(game.players) do
-        initialize_storage(player)
-        build_interface(player)
+    for _, gui_type in pairs(anchors) do
+        player.gui.relative["fav-signal_frame_" .. gui_type].destroy()
     end
-
 end
 
 
 script.on_event(defines.events.on_player_joined_game, function(event)
-    local player = game.get_player(event.player_index)
-
-    build_interface(player)
-end)
-
-script.on_event(defines.events.on_gui_opened, function(event)
-    local player =game.get_player(event.player_index)
-
-    delete_interface(player)
-    build_interface(player)
 
 end)
 
-script.on_event(defines.events.on_gui_click, function(event)
-    if event.element.name == "ugg_controls_toggle" then
+script.on_event(defines.events.on_lua_shortcut, function(event)
 
-    elseif event.element.tags.action == "ugg_select_button" then
-        local player = game.get_player(event.player_index)
-        local player_storage = storage.players[player.index]
-
-        local clicked_item_name = event.element.tags.item_name
-        player_storage.selected_item = clicked_item_name
-
-        build_sprite_buttons(player)
+    if event.prototype_name ~= "favorite-signals" then
+        return
     end
+
+    local player = game.get_player(event.player_index)
+    local player_storage = storage.players[player.index]
+
+    player.set_shortcut_toggled("favorite-signals", not player_storage.visible)
+
+    local is_toggled = player.is_shortcut_toggled("favorite-signals")
+    player_storage.visible = is_toggled
+
+    if is_toggled then
+        build_gui(player)
+    else
+        destroy_gui(player)
+    end
+end)
+
+
+script.on_event(defines.events.on_gui_elem_changed, function(event)
+
+    game.print(event.element.name)
+
+    local elem = event.element
+    if not elem.valid then return end
+
+    if not elem.name:match("^favorite_signal_slot") then
+        return
+    end
+
+    local index = tonumber(elem.name:match("(%d+)$"))
+
+    local player_storage = storage.players[event.player_index]
+    local selected_signal = elem.elem_value
+
+    game.print({"", selected_signal.name})
+
+    player_storage.favorites[index] = selected_signal
+
 end)
 
 script.on_init(function()
 
     storage.players = {}
 
+end)
+
+
+script.on_event(defines.events.on_player_created, function(event)
+    local player = game.get_player(event.player_index)
+    initialize_storage(player)
 end)
 
 script.on_event(defines.events.on_player_removed, function(event)
