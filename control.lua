@@ -1,6 +1,3 @@
-
-
-
 local SIGNAL_COUNT = 10
 
 local function initialize_storage(player) 
@@ -57,6 +54,14 @@ script.on_event(defines.events.on_lua_shortcut, function(event)
 
     local player = game.get_player(event.player_index)
     local player_storage = storage.players[player.index]
+
+    -- create if the storage is missing
+    if not player_storage then
+        game.print("init storage")
+        initialize_storage(player)
+        player_storage = storage.players[player.index]
+    end
+
 
     player.set_shortcut_toggled("favorite-signals", not player_storage.visible)
 
