@@ -2,8 +2,8 @@
   "name": "fav-signals",
   "version": "0.1.0",
   "title": "Favorite Circuit signals",
-  "author": "Tobias Arens",
+  "author": "Nameru",
   "factorio_version": "2.0",
   "dependencies": ["base >= 2.0"],
-  "description": "This mod adds an interface to combinators that shows you a quick selection of circuit signals."
+  "description": "This mod adds an interface to store signals for easy pickup with the pipette."
 }
