@@ -35,7 +35,7 @@ local function build_gui(player)
     local frame = player.gui.screen.add{
         type = "frame",
         name = "favorite_signals",
-        caption = {"", "Favorite Signals"},
+        caption = {"favorite_signals.frame_caption"},
         direction = "horizontal"
     }
 
