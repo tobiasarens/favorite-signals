@@ -11,7 +11,6 @@ local function initialize_storage(player)
     end
 end
 
-
 local function destroy_gui(player) 
     local gui = player.gui.screen.favorite_signals
     
@@ -49,17 +48,6 @@ local function build_gui(player)
         table.add{type="choose-elem-button", name="favorite_signal_slot_"..i, elem_type="signal", signal=player_storage.favorites[i]}
     end
 end
-
-local function delete_interface(player)
-    for _, gui_type in pairs(anchors) do
-        player.gui.relative["fav-signal_frame_" .. gui_type].destroy()
-    end
-end
-
-
-script.on_event(defines.events.on_player_joined_game, function(event)
-
-end)
 
 script.on_event(defines.events.on_lua_shortcut, function(event)
 
